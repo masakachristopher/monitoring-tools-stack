@@ -1,0 +1,11 @@
+# Docker profile — overrides for containerized environment
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/gpl_monitoring
+  data:
+    redis:
+      host: redis
+
+logging:
+  level:
+    org.hibernate.SQL: INFO

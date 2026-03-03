@@ -1,0 +1,42 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: gpl-sms-gateway
+
+app:
+  alerts:
+    enabled: ${ALERTS_ENABLED:true}
+    sms-recipients: ${ALERT_SMS_RECIPIENTS:}
+
+# EskiSMS Configuration
+eskisms:
+  enabled: ${ESKISMS_ENABLED:true}
+  api-token: ${ESKISMS_API_TOKEN:}
+  sender-id: ${ESKISMS_SENDER_ID:GPL}
+  base-url: ${ESKISMS_BASE_URL:https://eskisms.com/api/http/sms/send}
+
+# Twilio Configuration
+twilio:
+  enabled: ${TWILIO_ENABLED:false}
+  account-sid: ${TWILIO_ACCOUNT_SID:placeholder}
+  auth-token: ${TWILIO_AUTH_TOKEN:placeholder}
+  from-number: ${TWILIO_FROM_NUMBER:}
+
+logging:
+  level:
+    root: INFO
+    com.gpl.smsgateway: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}

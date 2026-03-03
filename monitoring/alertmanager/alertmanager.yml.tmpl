@@ -1,0 +1,80 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: '${SMTP_SMARTHOST}'
+  smtp_from: '${SMTP_FROM}'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+  smtp_require_tls: true
+
+# Alert → Labels → Routing Rules → Channels
+route:
+  receiver: 'default'
+  group_by: ['alertname', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+  routes:
+    # CRITICAL → SMS + Email (immediate)
+    - match:
+        severity: critical
+      receiver: 'critical-sms-email'
+      group_wait: 10s
+      repeat_interval: 1h
+      continue: false
+
+    # WARNING → Email only
+    - match:
+        severity: warning
+      receiver: 'warning-email'
+      repeat_interval: 4h
+      continue: false
+
+    # INFO → Webhook only (logged in backend)
+    - match:
+        severity: info
+      receiver: 'default'
+      repeat_interval: 12h
+
+# Channels
+receivers:
+  # Default: webhook to backend (for logging/storing)
+  - name: 'default'
+    webhook_configs:
+      - url: 'http://server:8080/api/internal/alerts'
+        send_resolved: true
+
+  # Critical: SMS via webhook and Email
+  - name: 'critical-sms-email'
+    email_configs:
+      - to: '${ALERT_EMAIL_TO}'
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} - GPL Monitoring'
+        html: |
+          <h2>{{ .Status | toUpper }}: {{ .GroupLabels.alertname }}</h2>
+          {{ range .Alerts }}
+          <p><b>{{ .Annotations.summary }}</b></p>
+          <p>{{ .Annotations.description }}</p>
+          <p>Severity: {{ .Labels.severity }} | Started: {{ .StartsAt }}</p>
+          <hr>
+          {{ end }}
+    webhook_configs:
+      - url: 'http://sms-gateway:8085/api/sms/alert'
+        send_resolved: true
+
+  # Warning: Email only
+  - name: 'warning-email'
+    email_configs:
+      - to: '${ALERT_EMAIL_TO}'
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} - GPL Monitoring'
+
+# Inhibition rules: critical silences warning for same alertname
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname']

@@ -1,0 +1,51 @@
+# Build output
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Sensitive config (contains secrets, credentials, API keys)
+src/main/resources/application.yml
+src/main/resources/application-*.yml
+!src/main/resources/application.yml.example
+!src/main/resources/application-docker.yml
+
+# GCS credentials
+gcs-credentials.json
+*.p12
+*.pem
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Monitoring data (Docker volumes)
+monitoring/grafana/data/
+monitoring/prometheus/data/
+
+# Generated alertmanager config (contains SMTP secrets at runtime)
+monitoring/alertmanager/alertmanager.yml
+
+# Maven wrapper (optional, can be committed)
+!.mvn/wrapper/maven-wrapper.jar
